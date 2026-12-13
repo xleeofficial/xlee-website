@@ -84,8 +84,7 @@ export function validateTargetUrl(raw) {
       host.endsWith(".invalid") || host.endsWith(".onion") || host.endsWith(".example")) {
     throw new EgressError("blocked_hostname");
   }
-  if (isIP(host)) throw new EgressError("ip_literal_blocked");
-  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(host)) {
+  // Reject literal IPs and alternate numeric/hex/octal IPv4 encodings before DNS.\n  // These forms can bypass naive hostname-only filters (for example 2130706433 or 0177.0.0.1).\n  if (isIP(host) || /^(?:0x[0-9a-f]+|[0-9]+(?:\\.[0-9]+){0,3})$/i.test(host)) {\n    throw new EgressError("ip_literal_blocked");\n  }\n  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(host)) {
     throw new EgressError("invalid_hostname");
   }
   if (url.port && !((url.protocol === "http:" && url.port === "80") || (url.protocol === "https:" && url.port === "443"))) {
